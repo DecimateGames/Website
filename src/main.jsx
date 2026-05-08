@@ -448,6 +448,8 @@ function App() {
       <Header language={activeLanguage.code} setLanguage={setLanguage} t={t} />
       {route === "#contact" ? (
         <ContactPage t={t} />
+      ) : route === "#media" ? (
+        <MediaPage t={t} />
       ) : (
         <main>
           <Storefront games={visibleGames} setTrailer={setTrailer} t={t} />
@@ -469,8 +471,13 @@ function Header({ language, setLanguage, t }) {
       <div className="header-left">
         <a className="brand" href="#home" aria-label="Decimate Games home">
           <img className="brand-mark" src="/decimate-logo.png" alt="" />
+          <span>Decimate Games</span>
         </a>
       </div>
+      <nav className="main-nav" aria-label="Main menu">
+        <a href="#media">Media</a>
+        <a href="#contact">Contact</a>
+      </nav>
       <div className="header-actions">
         <button
           className="top-action"
@@ -638,6 +645,62 @@ function GamesSection({ games, setTrailer, t }) {
   );
 }
 
+function MediaPage({ t }) {
+  const game = starterGames[0];
+
+  return (
+    <main className="media-page">
+      <section className="media-layout">
+        <div className="section-heading">
+          <h1>Media</h1>
+        </div>
+        <article className="media-post">
+          <img src="/shipping-nightmares-card.png" alt="" />
+          <div>
+            <h2>Shipping Nightmares</h2>
+            <p>
+              {game.description}
+            </p>
+            <div className="media-tags">
+              <span>Co-op</span>
+              <span>Horror</span>
+            </div>
+            <div className="media-info-row">
+              <div className="media-meta">
+                <strong>Platforms</strong>
+                <span>{game.platforms.join(", ")}</span>
+              </div>
+            </div>
+            <div className="media-actions">
+              <button className="trailer-button" onClick={() => window.open(game.trailer, "_blank", "noreferrer")}>
+                <Play size={17} /> {t.trailer}
+              </button>
+              {game.stores.map((store) => {
+                const StoreIcon = getStoreIcon(store.label);
+                return (
+                  <a
+                    key={store.label}
+                    href={store.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={store.label}
+                    title={store.label}
+                  >
+                    <StoreIcon size={18} />
+                  </a>
+                );
+              })}
+              <a className="press-kit-button" href="mailto:press@decimategames.com">
+                Media Kit
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  );
+}
+
 function ContactPage({ t }) {
   const [sent, setSent] = useState(false);
   const topics = useMemo(() => t.topics, [t]);
@@ -660,7 +723,6 @@ function ContactPage({ t }) {
     <main className="contact-page">
       <section className="contact-layout">
         <div className="contact-copy">
-          <p className="eyebrow">{t.contact}</p>
           <h1>{t.sendRequestTitle}</h1>
           <p>
             {t.contactIntro}
