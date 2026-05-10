@@ -442,6 +442,56 @@ p {
   white-space: nowrap;
 }
 
+.marquee-clip {
+  max-width: min(35rem, 62vw);
+  overflow: hidden;
+}
+
+.marquee-text {
+  display: block;
+  width: max-content;
+  max-width: none;
+  text-overflow: clip;
+  will-change: transform;
+}
+
+.marquee-rtl {
+  margin-left: auto;
+  direction: rtl;
+  text-align: right;
+}
+
+.marquee-ltr {
+  direction: ltr;
+  text-align: left;
+}
+
+.marquee-rtl .marquee-text,
+.marquee-rtl .card-marquee-text {
+  margin-left: auto;
+}
+
+.marquee-moving {
+  animation: description-marquee 9s ease-in-out 1s infinite alternate;
+}
+
+.game-overlay.featured:hover .marquee-moving,
+.game-card:hover .marquee-moving {
+  animation-play-state: paused;
+}
+
+@keyframes description-marquee {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+
+  88%,
+  100% {
+    transform: translateX(var(--marquee-shift));
+  }
+}
+
 .overlay-actions {
   flex: 0 0 auto;
   justify-content: space-between;
@@ -530,7 +580,7 @@ p {
 .section {
   display: grid;
   justify-items: center;
-  padding: 3.5rem clamp(0.8rem, 2.6vw, 2.8rem) 4.8rem;
+  padding: 3.5rem clamp(0.8rem, 2.6vw, 2.8rem) 7rem;
 }
 
 .section-heading {
@@ -546,7 +596,7 @@ p {
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.45rem;
   width: min(100%, 1580px);
 }
@@ -559,6 +609,96 @@ p {
   background: var(--bg-elevated);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: var(--shadow);
+}
+
+.game-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+}
+
+.game-card-link .artwork,
+.game-card-link .artwork-shade {
+  pointer-events: none;
+}
+
+.game-card-content {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  pointer-events: none;
+}
+
+.game-card-copy {
+  display: grid;
+  min-width: 0;
+  max-width: min(27rem, 62%);
+}
+
+.game-card-content h2 {
+  margin-bottom: 0;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.05;
+  text-shadow: 0 16px 42px rgba(0, 0, 0, 0.75);
+}
+
+.card-marquee-clip {
+  max-width: 100%;
+  margin-top: 0.45rem;
+  overflow: hidden;
+}
+
+.card-marquee-clip p {
+  margin-bottom: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-marquee-text {
+  display: block;
+  width: max-content;
+  max-width: none;
+  text-overflow: clip;
+  will-change: transform;
+}
+
+.game-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+html[dir="rtl"] .game-overlay {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+html[dir="rtl"] .game-overlay > div:first-child {
+  justify-items: end;
+}
+
+html[dir="rtl"] .game-card-content {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+html[dir="rtl"] .game-card-copy {
+  justify-items: end;
 }
 
 .contact-page {
@@ -622,65 +762,80 @@ p {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.media-page {
+.game-detail-page {
   min-height: 100svh;
   display: grid;
   align-items: center;
-  padding: 7rem clamp(1rem, 4vw, 4.5rem) 4rem;
+  padding: 7rem clamp(1rem, 4vw, 4.5rem) 4.5rem;
 }
 
-.media-layout {
-  width: min(100%, 1100px);
+.game-detail-layout {
+  width: min(100%, 1360px);
   margin: 0 auto;
 }
 
-.media-layout .section-heading {
-  width: 100%;
-  margin-bottom: 2.25rem;
-}
-
-.media-layout h1 {
-  margin-bottom: 0;
-  text-align: center;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-}
-
-.media-post {
+.game-detail-post {
   display: grid;
-  grid-template-columns: minmax(18rem, 0.9fr) minmax(0, 1fr);
-  gap: 1.4rem;
-  align-items: center;
-  padding: 1rem;
+  grid-template-columns: minmax(22rem, 1.16fr) minmax(0, 0.84fr);
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+  align-items: stretch;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 22px;
+  border-radius: 28px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow);
 }
 
-.media-post img {
+.game-detail-media {
+  position: relative;
+  min-width: 0;
+}
+
+.game-detail-media img {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 16px;
 }
 
-.media-info-row {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0.95rem 0 1.2rem;
+.game-detail-copy {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-content: stretch;
+  justify-items: start;
+  gap: 1.05rem;
+  min-height: 100%;
+  text-align: left;
 }
 
-.media-tags {
+.game-detail-copy h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.65rem, 2.6vw, 2.55rem);
+  line-height: 1;
+}
+
+.detail-info-row {
+  display: grid;
+  align-self: end;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.detail-tags {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: flex-start;
-  margin-top: 1rem;
+  margin-top: 0;
 }
 
-.media-tags span {
+.detail-tags span {
   display: inline-flex;
   min-height: 2rem;
   align-items: center;
@@ -689,45 +844,116 @@ p {
   background: rgba(47, 125, 246, 0.18);
   border: 1px solid rgba(74, 144, 255, 0.5);
   color: #cfe2ff;
+  backdrop-filter: blur(12px);
   font-size: 0.86rem;
   font-weight: 500;
   text-transform: uppercase;
 }
 
-.media-post h2 {
-  margin-bottom: 0.8rem;
-  font-size: clamp(1.45rem, 3vw, 2.45rem);
-  line-height: 1.05;
-}
-
-.media-post p {
+.game-detail-post p {
+  align-self: start;
   margin-bottom: 0;
   color: var(--muted);
   line-height: 1.65;
 }
 
-.media-meta {
+.detail-meta {
   display: grid;
   gap: 0.25rem;
 }
 
-.media-meta strong {
+.detail-meta strong {
   color: var(--text);
   font-weight: 500;
 }
 
-.media-meta span {
+.detail-meta span {
   color: var(--muted);
 }
 
-.media-actions {
+.detail-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
+  align-self: end;
+  justify-content: flex-start;
+  margin-top: 0.2rem;
 }
 
-.media-actions a:not(.press-kit-button) {
+.is-rtl-detail .game-detail-post,
+html[dir="rtl"] .game-detail-post {
+  direction: rtl;
+}
+
+.is-rtl-detail .game-detail-copy,
+html[dir="rtl"] .game-detail-copy,
+.is-rtl-detail .detail-meta,
+html[dir="rtl"] .detail-meta {
+  direction: rtl;
+  justify-self: stretch;
+  justify-items: start;
+  text-align: right;
+}
+
+.is-rtl-detail .game-detail-copy > *,
+html[dir="rtl"] .game-detail-copy > * {
+  width: 100%;
+  justify-self: stretch;
+}
+
+.is-rtl-detail .game-detail-copy h1,
+.is-rtl-detail .game-detail-copy p,
+html[dir="rtl"] .game-detail-copy h1,
+html[dir="rtl"] .game-detail-copy p {
+  max-width: 100%;
+  text-align: right;
+}
+
+.is-rtl-detail .detail-info-row,
+html[dir="rtl"] .detail-info-row {
+  width: 100%;
+  direction: rtl;
+  justify-items: start;
+}
+
+.is-rtl-detail .detail-meta,
+html[dir="rtl"] .detail-meta {
+  width: 100%;
+}
+
+.is-rtl-detail .detail-actions,
+html[dir="rtl"] .detail-actions {
+  direction: rtl;
+  width: 100%;
+  justify-self: stretch;
+  justify-content: flex-start;
+}
+
+.is-rtl-detail .detail-tags,
+html[dir="rtl"] .detail-tags {
+  right: 1rem;
+  left: auto;
+  max-width: calc(100% - 2rem);
+  direction: rtl;
+  justify-content: flex-start;
+}
+
+.is-rtl-detail .game-detail-copy h1,
+.is-rtl-detail .game-detail-copy p,
+.is-rtl-detail .detail-meta strong,
+.is-rtl-detail .detail-meta span,
+.is-rtl-detail .detail-tags span,
+html[dir="rtl"] .game-detail-copy h1,
+html[dir="rtl"] .game-detail-copy p,
+html[dir="rtl"] .detail-meta strong,
+html[dir="rtl"] .detail-meta span,
+html[dir="rtl"] .detail-tags span {
+  text-align: right;
+  unicode-bidi: isolate;
+}
+
+.detail-actions a:not(.press-kit-button) {
   display: grid;
   width: 2.45rem;
   height: 2.45rem;
@@ -741,7 +967,7 @@ p {
     transform 160ms ease;
 }
 
-.media-actions a:not(.press-kit-button):hover {
+.detail-actions a:not(.press-kit-button):hover {
   background: var(--accent-hover);
   color: white;
   transform: translateY(-1px);
@@ -865,7 +1091,7 @@ select {
 .site-footer {
   flex-direction: column;
   justify-content: center;
-  gap: 0.8rem;
+  gap: 1.7rem;
   padding: 2rem clamp(1rem, 4vw, 4.5rem);
   color: var(--subtle);
   text-align: center;
@@ -896,6 +1122,19 @@ select {
   .games-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .game-card-content {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .game-card-copy {
+    max-width: 100%;
+  }
+
+  .game-card-actions {
+    justify-content: space-between;
+  }
 }
 
 @media (max-width: 900px) {
@@ -925,8 +1164,12 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .media-post {
+  .game-detail-post {
     grid-template-columns: 1fr;
+  }
+
+  .game-detail-copy {
+    align-content: start;
   }
 }
 
@@ -968,7 +1211,17 @@ select {
     flex-direction: column;
   }
 
+  html[dir="rtl"] .game-overlay,
+  html[dir="rtl"] .game-overlay.featured {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+
   .game-overlay > div:first-child {
+    max-width: 100%;
+  }
+
+  .marquee-clip {
     max-width: 100%;
   }
 

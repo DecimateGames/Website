@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Github,
@@ -25,7 +25,7 @@ import "./styles.css";
 
 const LANGUAGE_KEY = "decimategames.language.v1";
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
-const SLIDE_DURATION_MS = 8000;
+const SLIDE_DURATION_MS = 10000;
 
 const LANGUAGES = [
   { code: "en", label: "English", dir: "ltr" },
@@ -366,6 +366,7 @@ const starterGames = [
     trailer: "https://www.youtube.com/embed/dQw4w9WgXcQ",
     description:
       "A co-op horror game where you and your team scavenge for supplies while surviving relentless horrors in the shadows.",
+    tags: ["Co-op", "Horror", "Survival"],
     platforms: ["Windows PC"],
     stores: [
       { label: "Steam", url: "https://store.steampowered.com/" },
@@ -381,6 +382,7 @@ const starterGames = [
     cover: "/default-placeholder-image.png",
     trailer: "https://www.youtube.com/embed/ysz5S6PUM-U",
     description: "We’re cooking something up. Stay tuned !",
+    tags: ["Unannounced"],
     platforms: ["Windows PC"],
     stores: [
       { label: "Steam", url: "https://store.steampowered.com/" },
@@ -389,8 +391,383 @@ const starterGames = [
   },
 ];
 
+const EXTRA_TRANSLATIONS = {
+  en: {
+    gamesNav: "Games",
+    releaseLabel: "Release",
+    platformsLabel: "Platforms",
+    mediaKit: "Media Kit",
+    allRightsReserved: "© 2026 Decimate Games. All rights reserved.",
+    viewGame: "View {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description:
+          "A co-op horror game where you and your team scavenge for supplies while surviving relentless horrors in the shadows.",
+        tags: ["Co-op", "Horror", "Survival"],
+      },
+      "untitled-project": {
+        title: "未命名项目",
+        description: "We’re cooking something up. Stay tuned !",
+        tags: ["Unannounced"],
+      },
+    },
+  },
+  zh: {
+    gamesNav: "游戏",
+    releaseLabel: "发布日期",
+    platformsLabel: "平台",
+    mediaKit: "媒体资料包",
+    allRightsReserved: "© 2026 Decimate Games。保留所有权利。",
+    viewGame: "查看 {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "一款合作恐怖游戏，你和队友需要搜寻补给，同时在阴影中躲避无情的恐怖威胁。",
+        tags: ["合作", "恐怖", "生存"],
+      },
+      "untitled-project": {
+        title: "अनाम परियोजना",
+        description: "我们正在酝酿新作品。敬请期待！",
+        tags: ["未公布"],
+      },
+    },
+  },
+  hi: {
+    gamesNav: "गेम",
+    releaseLabel: "रिलीज़",
+    platformsLabel: "प्लैटफ़ॉर्म",
+    mediaKit: "मीडिया किट",
+    allRightsReserved: "© 2026 Decimate Games. सर्वाधिकार सुरक्षित।",
+    viewGame: "{title} देखें",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "एक को-ऑप हॉरर गेम जहां आप और आपकी टीम सामान खोजते हैं और अंधेरे में छिपे डरावने खतरों से बचते हैं।",
+        tags: ["को-ऑप", "हॉरर", "सर्वाइवल"],
+      },
+      "untitled-project": {
+        title: "Proyecto sin título",
+        description: "हम कुछ नया बना रहे हैं। जुड़े रहें!",
+        tags: ["अघोषित"],
+      },
+    },
+  },
+  es: {
+    gamesNav: "Juegos",
+    releaseLabel: "Lanzamiento",
+    platformsLabel: "Plataformas",
+    mediaKit: "Kit de prensa",
+    allRightsReserved: "© 2026 Decimate Games. Todos los derechos reservados.",
+    viewGame: "Ver {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Un juego de terror cooperativo donde tú y tu equipo buscan suministros mientras sobreviven a horrores implacables en las sombras.",
+        tags: ["Cooperativo", "Terror", "Supervivencia"],
+      },
+      "untitled-project": {
+        title: "Projet sans titre",
+        description: "Estamos preparando algo nuevo. ¡Mantente atento!",
+        tags: ["Sin anunciar"],
+      },
+    },
+  },
+  fr: {
+    gamesNav: "Jeux",
+    releaseLabel: "Sortie",
+    platformsLabel: "Plateformes",
+    mediaKit: "Kit média",
+    allRightsReserved: "© 2026 Decimate Games. Tous droits réservés.",
+    viewGame: "Voir {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Un jeu d’horreur coopératif où votre équipe fouille des provisions tout en survivant à des menaces implacables dans l’ombre.",
+        tags: ["Coop", "Horreur", "Survie"],
+      },
+      "untitled-project": {
+        title: "مشروع بلا عنوان",
+        description: "Nous préparons quelque chose. Restez à l’écoute !",
+        tags: ["Non annoncé"],
+      },
+    },
+  },
+  ar: {
+    gamesNav: "الألعاب",
+    releaseLabel: "الإصدار",
+    platformsLabel: "المنصات",
+    mediaKit: "حزمة الوسائط",
+    allRightsReserved: "© 2026 Decimate Games. جميع الحقوق محفوظة.",
+    viewGame: "عرض {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "لعبة رعب تعاونية تبحث فيها أنت وفريقك عن الإمدادات بينما تحاولون النجاة من أهوال لا ترحم في الظلال.",
+        tags: ["تعاوني", "رعب", "نجاة"],
+      },
+      "untitled-project": {
+        title: "শিরোনামহীন প্রকল্প",
+        description: "نحن نعمل على شيء جديد. ترقبوا!",
+        tags: ["غير معلن"],
+      },
+    },
+  },
+  bn: {
+    gamesNav: "গেম",
+    releaseLabel: "রিলিজ",
+    platformsLabel: "প্ল্যাটফর্ম",
+    mediaKit: "মিডিয়া কিট",
+    allRightsReserved: "© 2026 Decimate Games. সর্বস্বত্ব সংরক্ষিত।",
+    viewGame: "{title} দেখুন",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "একটি কো-অপ হরর গেম, যেখানে আপনি ও আপনার দল সরবরাহ খুঁজবেন এবং ছায়ার ভয়ংকর হুমকি থেকে বাঁচবেন।",
+        tags: ["কো-অপ", "হরর", "সারভাইভাল"],
+      },
+      "untitled-project": {
+        title: "Projeto sem título",
+        description: "আমরা নতুন কিছু তৈরি করছি। অপেক্ষায় থাকুন!",
+        tags: ["অঘোষিত"],
+      },
+    },
+  },
+  pt: {
+    gamesNav: "Jogos",
+    releaseLabel: "Lançamento",
+    platformsLabel: "Plataformas",
+    mediaKit: "Kit de mídia",
+    allRightsReserved: "© 2026 Decimate Games. Todos os direitos reservados.",
+    viewGame: "Ver {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Um jogo de terror cooperativo em que você e sua equipe procuram suprimentos enquanto sobrevivem a horrores implacáveis nas sombras.",
+        tags: ["Co-op", "Terror", "Sobrevivência"],
+      },
+      "untitled-project": {
+        title: "Проект без названия",
+        description: "Estamos preparando algo novo. Fique ligado!",
+        tags: ["Não anunciado"],
+      },
+    },
+  },
+  ru: {
+    gamesNav: "Игры",
+    releaseLabel: "Выход",
+    platformsLabel: "Платформы",
+    mediaKit: "Медиакит",
+    allRightsReserved: "© 2026 Decimate Games. Все права защищены.",
+    viewGame: "Открыть {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Кооперативная хоррор-игра, где вы с командой ищете припасы и пытаетесь выжить среди безжалостных ужасов в тенях.",
+        tags: ["Кооператив", "Хоррор", "Выживание"],
+      },
+      "untitled-project": {
+        title: "بے نام پراجیکٹ",
+        description: "Мы готовим кое-что новое. Следите за новостями!",
+        tags: ["Не анонсировано"],
+      },
+    },
+  },
+  ur: {
+    gamesNav: "گیمز",
+    releaseLabel: "ریلیز",
+    platformsLabel: "پلیٹ فارمز",
+    mediaKit: "میڈیا کٹ",
+    allRightsReserved: "© 2026 Decimate Games. جملہ حقوق محفوظ ہیں۔",
+    viewGame: "{title} دیکھیں",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "ایک کو-آپ ہارر گیم جہاں آپ اور آپ کی ٹیم سامان تلاش کرتے ہیں اور سائے میں موجود بے رحم خوفناک خطرات سے بچتے ہیں۔",
+        tags: ["کو-آپ", "ہارر", "سروائیول"],
+      },
+      "untitled-project": {
+        title: "無題のプロジェクト",
+        description: "ہم کچھ نیا بنا رہے ہیں۔ انتظار کریں!",
+        tags: ["غیر اعلان شدہ"],
+      },
+    },
+  },
+  ja: {
+    gamesNav: "ゲーム",
+    releaseLabel: "リリース",
+    platformsLabel: "プラットフォーム",
+    mediaKit: "メディアキット",
+    allRightsReserved: "© 2026 Decimate Games. All rights reserved.",
+    viewGame: "{title}を見る",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "仲間と物資を集めながら、影に潜む容赦ない恐怖を生き延びる協力型ホラーゲームです。",
+        tags: ["協力", "ホラー", "サバイバル"],
+      },
+      "untitled-project": {
+        title: "Unbenanntes Projekt",
+        description: "新しい作品を準備中です。続報をお待ちください！",
+        tags: ["未発表"],
+      },
+    },
+  },
+  de: {
+    gamesNav: "Spiele",
+    releaseLabel: "Veröffentlichung",
+    platformsLabel: "Plattformen",
+    mediaKit: "Medienkit",
+    allRightsReserved: "© 2026 Decimate Games. Alle Rechte vorbehalten.",
+    viewGame: "{title} ansehen",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Ein Koop-Horrorspiel, in dem du mit deinem Team Vorräte suchst und unerbittliche Schrecken in den Schatten überlebst.",
+        tags: ["Koop", "Horror", "Überleben"],
+      },
+      "untitled-project": {
+        title: "제목 없는 프로젝트",
+        description: "Wir arbeiten an etwas Neuem. Bleibt dran!",
+        tags: ["Nicht angekündigt"],
+      },
+    },
+  },
+  ko: {
+    gamesNav: "게임",
+    releaseLabel: "출시",
+    platformsLabel: "플랫폼",
+    mediaKit: "미디어 키트",
+    allRightsReserved: "© 2026 Decimate Games. 모든 권리 보유.",
+    viewGame: "{title} 보기",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "팀과 함께 보급품을 찾고 그림자 속의 집요한 공포에서 살아남는 협동 호러 게임입니다.",
+        tags: ["협동", "호러", "생존"],
+      },
+      "untitled-project": {
+        title: "Adsız Proje",
+        description: "새로운 것을 준비 중입니다. 기대해 주세요!",
+        tags: ["미공개"],
+      },
+    },
+  },
+  tr: {
+    gamesNav: "Oyunlar",
+    releaseLabel: "Çıkış",
+    platformsLabel: "Platformlar",
+    mediaKit: "Medya kiti",
+    allRightsReserved: "© 2026 Decimate Games. Tüm hakları saklıdır.",
+    viewGame: "{title} oyununu görüntüle",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Ekibinle birlikte erzak ararken gölgelerdeki acımasız korkulardan sağ çıkmaya çalıştığın kooperatif bir korku oyunu.",
+        tags: ["Kooperatif", "Korku", "Hayatta kalma"],
+      },
+      "untitled-project": {
+        title: "Progetto senza titolo",
+        description: "Yeni bir şey hazırlıyoruz. Takipte kalın!",
+        tags: ["Duyurulmadı"],
+      },
+    },
+  },
+  it: {
+    gamesNav: "Giochi",
+    releaseLabel: "Uscita",
+    platformsLabel: "Piattaforme",
+    mediaKit: "Media kit",
+    allRightsReserved: "© 2026 Decimate Games. Tutti i diritti riservati.",
+    viewGame: "Vedi {title}",
+    gameCopy: {
+      "shipping-nightmares": {
+        title: "Shipping Nightmares",
+        description: "Un horror cooperativo in cui tu e la tua squadra cercate provviste mentre sopravvivete a orrori implacabili nelle ombre.",
+        tags: ["Co-op", "Horror", "Sopravvivenza"],
+      },
+      "untitled-project": {
+        title: "Progetto senza titolo",
+        description: "Stiamo preparando qualcosa di nuovo. Restate sintonizzati!",
+        tags: ["Non annunciato"],
+      },
+    },
+  },
+};
+
+const RELEASE_VALUES = {
+  en: { TBA: "TBA" },
+  zh: { TBA: "待定" },
+  hi: { TBA: "जल्द घोषित होगा" },
+  es: { TBA: "Por anunciar" },
+  fr: { TBA: "À annoncer" },
+  ar: { TBA: "سيتم الإعلان عنه" },
+  bn: { TBA: "ঘোষণা করা হবে" },
+  pt: { TBA: "A anunciar" },
+  ru: { TBA: "Будет объявлено" },
+  ur: { TBA: "اعلان ہونا باقی ہے" },
+  ja: { TBA: "未定" },
+  de: { TBA: "Wird angekündigt" },
+  ko: { TBA: "추후 공개" },
+  tr: { TBA: "Duyurulacak" },
+  it: { TBA: "Da annunciare" },
+};
+
+const PLATFORM_VALUES = {
+  en: { "Windows PC": "Windows PC" },
+  zh: { "Windows PC": "Windows PC" },
+  hi: { "Windows PC": "Windows PC" },
+  es: { "Windows PC": "Windows PC" },
+  fr: { "Windows PC": "PC Windows" },
+  ar: { "Windows PC": "حاسوب Windows" },
+  bn: { "Windows PC": "Windows PC" },
+  pt: { "Windows PC": "PC Windows" },
+  ru: { "Windows PC": "ПК Windows" },
+  ur: { "Windows PC": "Windows PC" },
+  ja: { "Windows PC": "Windows PC" },
+  de: { "Windows PC": "Windows-PC" },
+  ko: { "Windows PC": "Windows PC" },
+  tr: { "Windows PC": "Windows PC" },
+  it: { "Windows PC": "PC Windows" },
+};
+
+const GAME_TITLE_TRANSLATIONS = {
+  en: {
+    "shipping-nightmares": "Shipping Nightmares",
+    "untitled-project": "Untitled Project",
+  },
+  zh: { "untitled-project": "未命名项目" },
+  hi: { "untitled-project": "अनाम परियोजना" },
+  es: { "untitled-project": "Proyecto sin título" },
+  fr: { "untitled-project": "Projet sans titre" },
+  ar: { "untitled-project": "مشروع بلا عنوان" },
+  bn: { "untitled-project": "শিরোনামহীন প্রকল্প" },
+  pt: { "untitled-project": "Projeto sem título" },
+  ru: { "untitled-project": "Проект без названия" },
+  ur: { "untitled-project": "بے نام پراجیکٹ" },
+  ja: { "untitled-project": "無題のプロジェクト" },
+  de: { "untitled-project": "Unbenanntes Projekt" },
+  ko: { "untitled-project": "제목 없는 프로젝트" },
+  tr: { "untitled-project": "Adsız Proje" },
+  it: { "untitled-project": "Progetto senza titolo" },
+};
+
 function loadGames() {
   return starterGames;
+}
+
+function getGameCopy(game, t) {
+  const localizedTitle =
+    GAME_TITLE_TRANSLATIONS[t.languageCode]?.[game.id] ||
+    GAME_TITLE_TRANSLATIONS.en[game.id] ||
+    t.gameCopy?.[game.id]?.title;
+
+  return {
+    ...game,
+    ...(t.gameCopy?.[game.id] || {}),
+    title: localizedTitle || game.title,
+    tags: t.gameCopy?.[game.id]?.tags || game.tags,
+  };
 }
 
 function getShortDescription(description) {
@@ -420,6 +797,44 @@ function getStatusKey(status) {
   return status.toLowerCase().replace(/\s+/g, "-");
 }
 
+function MarqueeText({ children, clipClassName, textClassName, direction = "ltr" }) {
+  const clipRef = useRef(null);
+  const textRef = useRef(null);
+  const [shift, setShift] = useState(0);
+
+  useLayoutEffect(() => {
+    function measure() {
+      const clip = clipRef.current;
+      const text = textRef.current;
+      if (!clip || !text) return;
+
+      const overflow = Math.max(0, text.scrollWidth - clip.clientWidth);
+      setShift(direction === "rtl" ? overflow : -overflow);
+    }
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [children, direction]);
+
+  const moving = Math.abs(shift) > 4;
+
+  return (
+    <div
+      className={`${clipClassName} ${direction === "rtl" ? "marquee-rtl" : "marquee-ltr"}`}
+      ref={clipRef}
+    >
+      <p
+        className={`${textClassName || ""} ${moving ? "marquee-moving" : ""}`.trim()}
+        ref={textRef}
+        style={{ "--marquee-shift": `${shift}px` }}
+      >
+        {children}
+      </p>
+    </div>
+  );
+}
+
 function App() {
   const [games] = useState(loadGames);
   const visibleGames = games.length ? games : starterGames;
@@ -429,7 +844,20 @@ function App() {
     localStorage.getItem(LANGUAGE_KEY) || "en"
   );
   const activeLanguage = LANGUAGES.find((item) => item.code === language) || LANGUAGES[0];
-  const t = TRANSLATIONS[activeLanguage.code] || TRANSLATIONS.en;
+  const t = {
+    ...TRANSLATIONS.en,
+    ...(TRANSLATIONS[activeLanguage.code] || {}),
+    ...EXTRA_TRANSLATIONS.en,
+    ...(EXTRA_TRANSLATIONS[activeLanguage.code] || {}),
+    languageCode: activeLanguage.code,
+    isRtl: activeLanguage.dir === "rtl",
+    releaseValues: RELEASE_VALUES[activeLanguage.code] || RELEASE_VALUES.en,
+    platformValues: PLATFORM_VALUES[activeLanguage.code] || PLATFORM_VALUES.en,
+  };
+  const gameRouteMatch = route.match(/^#game\/(.+)$/);
+  const selectedGame = gameRouteMatch
+    ? visibleGames.find((game) => game.id === decodeURIComponent(gameRouteMatch[1]))
+    : null;
 
   useEffect(() => {
     const onHash = () => setRoute(window.location.hash || "#home");
@@ -437,19 +865,30 @@ function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(LANGUAGE_KEY, activeLanguage.code);
+  useLayoutEffect(() => {
     document.documentElement.lang = activeLanguage.code;
     document.documentElement.dir = activeLanguage.dir;
   }, [activeLanguage.code, activeLanguage.dir]);
+
+  useEffect(() => {
+    localStorage.setItem(LANGUAGE_KEY, activeLanguage.code);
+  }, [activeLanguage.code]);
+
+  useEffect(() => {
+    if (route === "#games" || route === "#home") {
+      window.setTimeout(() => {
+        document.querySelector(route)?.scrollIntoView({ behavior: "smooth" });
+      }, 0);
+    }
+  }, [route]);
 
   return (
     <>
       <Header language={activeLanguage.code} setLanguage={setLanguage} t={t} />
       {route === "#contact" ? (
         <ContactPage t={t} />
-      ) : route === "#media" ? (
-        <MediaPage t={t} />
+      ) : selectedGame ? (
+        <GameDetailPage game={selectedGame} setTrailer={setTrailer} t={t} />
       ) : (
         <main>
           <Storefront games={visibleGames} setTrailer={setTrailer} t={t} />
@@ -475,8 +914,8 @@ function Header({ language, setLanguage, t }) {
         </a>
       </div>
       <nav className="main-nav" aria-label="Main menu">
-        <a href="#media">Media</a>
-        <a href="#contact">Contact</a>
+        <a href="#games">{t.gamesNav}</a>
+        <a href="#contact">{t.contact}</a>
       </nav>
       <div className="header-actions">
         <button
@@ -525,11 +964,11 @@ function Storefront({ games, setTrailer, t }) {
   const activeGame = playableGames[normalizedActiveIndex];
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveIndex((index) => (index + 1) % playableGames.length);
     }, SLIDE_DURATION_MS);
-    return () => window.clearInterval(timer);
-  }, [playableGames.length]);
+    return () => window.clearTimeout(timer);
+  }, [normalizedActiveIndex, playableGames.length]);
 
   return (
     <section id="home" className="storefront">
@@ -542,7 +981,7 @@ function Storefront({ games, setTrailer, t }) {
               onClick={() => setActiveIndex(index)}
             >
               <img src={game.cover} alt="" />
-              <span>{game.title}</span>
+              <span>{getGameCopy(game, t).title}</span>
               {index === normalizedActiveIndex && (
                 <span
                   className="rail-fill"
@@ -580,14 +1019,26 @@ function GameArtwork({ game, large = false, t }) {
 }
 
 function GameOverlay({ game, setTrailer, featured = false, t }) {
+  const copy = getGameCopy(game, t);
+  const shortDescription = getShortDescription(copy.description);
+
   return (
     <div className={featured ? "game-overlay featured" : "game-overlay"}>
       <div>
-        <h2>{game.title}</h2>
-        <p>{getShortDescription(game.description)}</p>
+        <h2>{copy.title}</h2>
+        {featured && (
+          <MarqueeText
+            key={`${game.id}-${t.languageCode}`}
+            clipClassName="marquee-clip"
+            textClassName="marquee-text"
+            direction={t.isRtl ? "rtl" : "ltr"}
+          >
+            {shortDescription}
+          </MarqueeText>
+        )}
       </div>
       <div className="overlay-actions">
-        <button className="trailer-button" onClick={() => setTrailer(game)}>
+        <button className="trailer-button" onClick={() => setTrailer({ ...game, title: copy.title })}>
           <Play size={17} /> {t.trailer}
         </button>
         <div className="store-actions">
@@ -634,45 +1085,96 @@ function GamesSection({ games, setTrailer, t }) {
         <h2>{t.ourGames}</h2>
       </div>
       <div className="games-grid">
-        {games.map((game) => (
+        {games.map((game) => {
+          const copy = getGameCopy(game, t);
+
+          return (
           <article className="game-card" key={game.id}>
-            <GameArtwork game={game} t={t} />
-            <GameOverlay game={game} setTrailer={setTrailer} t={t} />
+            <a
+              className="game-card-link"
+              href={`#game/${encodeURIComponent(game.id)}`}
+              aria-label={t.viewGame.replace("{title}", copy.title)}
+            >
+              <GameArtwork game={game} t={t} />
+            </a>
+            <div className="game-card-content">
+              <div className="game-card-copy">
+                <h2>{copy.title}</h2>
+                <MarqueeText
+                  clipClassName="card-marquee-clip"
+                  textClassName="card-marquee-text"
+                  direction={t.isRtl ? "rtl" : "ltr"}
+                >
+                  {getShortDescription(copy.description)}
+                </MarqueeText>
+              </div>
+              <div className="game-card-actions">
+                <button className="trailer-button" type="button" onClick={() => setTrailer({ ...game, title: copy.title })}>
+                  <Play size={17} /> {t.trailer}
+                </button>
+                <div className="store-actions">
+                  {game.stores.map((store) => {
+                    const StoreIcon = getStoreIcon(store.label);
+                    return (
+                      <a
+                        key={`${game.id}-${store.label}`}
+                        href={store.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={store.label}
+                        title={store.label}
+                      >
+                        <StoreIcon size={18} />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function MediaPage({ t }) {
-  const game = starterGames[0];
+function GameDetailPage({ game, setTrailer, t }) {
+  const copy = getGameCopy(game, t);
 
   return (
-    <main className="media-page">
-      <section className="media-layout">
-        <div className="section-heading">
-          <h1>Media</h1>
-        </div>
-        <article className="media-post">
-          <img src="/shipping-nightmares-card.png" alt="" />
-          <div>
-            <h2>Shipping Nightmares</h2>
-            <p>
-              {game.description}
-            </p>
-            <div className="media-tags">
-              <span>Co-op</span>
-              <span>Horror</span>
+    <main className={t.isRtl ? "game-detail-page is-rtl-detail" : "game-detail-page"}>
+      <section className="game-detail-layout">
+        <article className="game-detail-post">
+          <div className="game-detail-media">
+            <img src={game.cover} alt="" />
+            <div className="detail-tags">
+              {(copy.tags || [game.genre]).map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
             </div>
-            <div className="media-info-row">
-              <div className="media-meta">
-                <strong>Platforms</strong>
-                <span>{game.platforms.join(", ")}</span>
+          </div>
+          <div className="game-detail-copy">
+            <h1>{copy.title}</h1>
+            <p>
+              {copy.description}
+            </p>
+            <div className="detail-info-row">
+              <div className="detail-meta">
+                <strong>{t.releaseLabel}</strong>
+                <span>{t.releaseValues?.[game.release] || game.release}</span>
+              </div>
+              <div className="detail-meta">
+                <strong>{t.platformsLabel}</strong>
+                <span>
+                  {game.platforms
+                    .map((platform) => t.platformValues?.[platform] || platform)
+                    .join(", ")}
+                </span>
               </div>
             </div>
-            <div className="media-actions">
-              <button className="trailer-button" onClick={() => window.open(game.trailer, "_blank", "noreferrer")}>
+            <div className="detail-actions">
+              <button className="trailer-button" onClick={() => setTrailer({ ...game, title: copy.title })}>
                 <Play size={17} /> {t.trailer}
               </button>
               {game.stores.map((store) => {
@@ -691,7 +1193,7 @@ function MediaPage({ t }) {
                 );
               })}
               <a className="press-kit-button" href="mailto:press@decimategames.com">
-                Media Kit
+                {t.mediaKit}
               </a>
             </div>
           </div>
@@ -711,7 +1213,7 @@ function ContactPage({ t }) {
     const topic = data.get("topic");
     const email = data.get("email");
     const message = data.get("message");
-    const subject = encodeURIComponent(`Decimate Games contact: ${topic}`);
+    const subject = encodeURIComponent(`Decimate Games ${t.contact}: ${topic}`);
     const body = encodeURIComponent(
       `Topic: ${topic}\nFrom: ${email}\n\n${message}`
     );
@@ -817,7 +1319,7 @@ function Footer({ t }) {
           </a>
         ))}
       </div>
-      <span>© 2026 Decimate Games. All rights reserved.</span>
+      <span>{t.allRightsReserved}</span>
     </footer>
   );
 }
