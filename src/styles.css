@@ -442,6 +442,13 @@ p {
   white-space: nowrap;
 }
 
+.game-overlay p.game-description-full {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.55;
+}
+
 .marquee-clip {
   max-width: min(35rem, 62vw);
   overflow: hidden;
@@ -650,28 +657,15 @@ p {
   text-shadow: 0 16px 42px rgba(0, 0, 0, 0.75);
 }
 
-.card-marquee-clip {
+.game-card-description {
   max-width: 100%;
   margin-top: 0.45rem;
-  overflow: hidden;
-}
-
-.card-marquee-clip p {
   margin-bottom: 0;
-  overflow: hidden;
   color: rgba(255, 255, 255, 0.76);
   font-size: 0.92rem;
   line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-marquee-text {
-  display: block;
-  width: max-content;
-  max-width: none;
-  text-overflow: clip;
-  will-change: transform;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .game-card-actions {
@@ -710,14 +704,46 @@ html[dir="rtl"] .game-card-copy {
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(20rem, 1fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
-  max-width: 1120px;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 640px);
   margin: 0 auto;
 }
 
 .contact-copy {
   align-self: start;
+}
+
+.contact-card {
+  display: grid;
+  justify-items: start;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  text-align: start;
+}
+
+.contact-card h1 {
+  margin-top: 0;
+  margin-bottom: 0.85rem;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.contact-intro {
+  max-width: 34rem;
+  margin-bottom: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.email-list {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.5rem;
 }
 
 .eyebrow {
@@ -743,23 +769,36 @@ html[dir="rtl"] .game-card-copy {
   line-height: 1.65;
 }
 
-.email-list {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.4rem;
-}
 
 .email-list a {
-  display: inline-flex;
-  width: fit-content;
+  display: flex;
   align-items: center;
-  padding: 0.72rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--text);
-  font-weight: 400;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow-wrap: anywhere;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.email-list a:hover {
+  background: var(--surface-soft);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.email-list svg {
+  flex: 0 0 auto;
+  color: var(--accent-hover);
 }
 
 .game-detail-page {
