@@ -309,7 +309,7 @@ const starterGames = [
     tags: ["Co-op", "Horror", "Survival"],
     platforms: ["Windows PC"],
     stores: [
-      { label: "Steam", url: "https://store.steampowered.com/" },
+      { label: "Steam", url: "https://store.steampowered.com/app/3480910/Shipping_Nightmares/" },
     ],
   },
   {
@@ -325,7 +325,7 @@ const starterGames = [
     tags: ["Unannounced"],
     platforms: ["Windows PC"],
     stores: [
-      { label: "Steam", url: "https://store.steampowered.com/" }
+      { label: "Steam", url: "https://store.steampowered.com/" },
     ],
   },
 ];
@@ -1091,7 +1091,7 @@ function GameDetailPage({ game, setTrailer, t }) {
       <section className="game-detail-layout">
         <article className="game-detail-post">
           <div className="game-detail-media">
-            <img src={game.railCover || game.cover} alt="" />
+            <img src={game.cover} alt="" />
             <div className="detail-tags">
               {(copy.tags || [game.genre]).map((tag) => (
                 <span key={tag}>{tag}</span>
