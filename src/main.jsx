@@ -863,7 +863,7 @@ function Header({ language, setLanguage, t }) {
       <div className="header-left">
         <a className="brand" href="#home" aria-label="Decimate Games home">
           <img className="brand-mark" src="/decimate-logo.png" alt="" />
-          <span>Decimate Games</span>
+          
         </a>
       </div>
       <nav className="main-nav" aria-label="Main menu">

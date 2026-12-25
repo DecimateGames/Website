@@ -670,7 +670,7 @@ html[dir="rtl"] .game-overlay {
 }
 
 html[dir="rtl"] .game-overlay > div:first-child {
-  justify-items: end;
+  text-align: right;
 }
 
 html[dir="rtl"] .game-card-content {
@@ -679,7 +679,8 @@ html[dir="rtl"] .game-card-content {
 }
 
 html[dir="rtl"] .game-card-copy {
-  justify-items: end;
+  justify-items: stretch;
+  text-align: right;
 }
 
 .contact-page {
@@ -1148,17 +1149,40 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .game-card-content {
+  .game-card-content,
+  html[dir="rtl"] .game-card-content {
     align-items: stretch;
     flex-direction: column;
+    text-align: left;
+  }
+
+  html[dir="rtl"] .game-card-content {
+    text-align: right;
   }
 
   .game-card-copy {
     max-width: 100%;
+    width: 100%;
   }
 
   .game-card-actions {
-    justify-content: space-between;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.65rem;
+  }
+
+  .game-card-actions .trailer-button {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .game-card-actions .store-actions {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
   }
 }
 
@@ -1226,37 +1250,56 @@ select {
     min-height: 23rem;
   }
 
-  .game-overlay,
-  .game-overlay.featured {
+    .game-overlay,
+  .game-overlay.featured,
+  html[dir="rtl"] .game-overlay,
+  html[dir="rtl"] .game-overlay.featured {
     left: 0.85rem;
     right: 0.85rem;
     bottom: 0.85rem;
     width: auto;
     align-items: stretch;
     flex-direction: column;
+    text-align: left;
   }
 
   html[dir="rtl"] .game-overlay,
   html[dir="rtl"] .game-overlay.featured {
-    align-items: flex-end;
-    flex-direction: column;
+    text-align: right;
   }
 
-  .game-overlay > div:first-child {
+  .game-overlay > div:first-child,
+  html[dir="rtl"] .game-overlay > div:first-child {
     max-width: 100%;
+    width: 100%;
+    text-align: inherit;
   }
 
   .marquee-clip {
     max-width: 100%;
   }
 
-  .overlay-actions {
-    align-items: stretch;
-    flex-direction: column;
+  .overlay-actions,
+  html[dir="rtl"] .overlay-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.65rem;
   }
 
-  .trailer-button {
-    width: 100%;
+  .overlay-actions .trailer-button,
+  .game-card-actions .trailer-button {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .overlay-actions .store-actions,
+  .game-card-actions .store-actions {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
   }
 
   .contact-copy h1 {
